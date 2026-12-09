@@ -1,0 +1,68 @@
+flowchart TD
+    %% Define Styles for Dark Mode High Contrast
+    classDef client fill:#0f2937,stroke:#22d3ee,stroke-width:1.5px,color:#e2e8f0
+    classDef api fill:#172554,stroke:#60a5fa,stroke-width:1.5px,color:#e2e8f0
+    classDef svc fill:#1e1b4b,stroke:#a78bfa,stroke-width:1.5px,color:#e2e8f0
+    classDef db fill:#064e3b,stroke:#34d399,stroke-width:1.5px,color:#e2e8f0
+
+    %% Subgraphs for Architectural Layers
+    subgraph Client["Client & UI Layer"]
+        UI["index.html"]
+        AppJS["frontend/src/App.jsx"]
+        Dashboard["frontend/src/Dashboard.jsx"]
+        GraphView["frontend/src/GraphView.jsx"]
+    end
+
+    subgraph Backend["Application & API Layer"]
+        Controller["ChaosNodeController (REST API)"]
+        AppMain["BackendApplication (Core Logic)"]
+        Seeder["DatabaseSeeder (Config)"]
+        DTO["FailureStats (DTO)"]
+    end
+
+    subgraph Infra["Persistence & Infrastructure"]
+        ChaosNodeModel["ChaosNode (Model)"]
+        FailureLogModel["FailureLog (Model)"]
+        NodeDependencyModel["NodeDependency (Model)"]
+        RepoChaos["ChaosNodeRepository"]
+        RepoFailure["FailureLogRepository"]
+        RepoNode["NodeDependencyRepository"]
+        DB["Database (SQL/JPA)"]
+    end
+
+    %% --- Data Flow ---
+    UI --> AppJS
+    AppJS --> Dashboard
+    Dashboard --> GraphView
+    GraphView --> Controller
+
+    %% --- Backend Logic Flow ---
+    Controller --> AppMain
+    AppMain --> Seeder
+    Controller --> DTO
+
+    %% --- Persistence Interaction ---
+    Controller --> RepoChaos
+    RepoChaos --> ChaosNodeModel
+    RepoChaos --> DB
+
+    Controller --> RepoFailure
+    RepoFailure --> FailureLogModel
+    RepoFailure --> DB
+
+    Controller --> RepoNode
+    RepoNode --> NodeDependencyModel
+    RepoNode --> DB
+
+    %% --- Model/DTO Relationships ---
+    ChaosNodeModel --> DTO
+    FailureLogModel --> DTO
+
+    %% --- Apply Classes ---
+    class UI,AppJS,Dashboard,GraphView client
+    class Controller api
+    class AppMain,Seeder svc
+    class DTO svc
+    class ChaosNodeModel,FailureLogModel,NodeDependencyModel svc
+    class RepoChaos,RepoFailure,RepoNode svc
+    class DB db
